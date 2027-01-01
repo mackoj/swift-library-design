@@ -1,6 +1,6 @@
 ---
 name: swift-library-design
-description: Design, write, review or modernise Swift libraries, packages and public APIs for Swift 6.4, with one obvious way to do each thing, compile-time memory and concurrency safety, and strong performance. Use whenever the user creates a Swift package, SDK, framework or module, designs or reviews a public Swift API, asks how a Swift type or function signature should look, migrates a library to Swift 6, sets up Package.swift, package traits, DocC or Swift Package Index, chooses a dependency for a library, fixes Sendable or isolation problems in library code, or wants to use noncopyable types, Span, typed throws, actors, Mutex or macros well, even if they never say "API design". Not for SwiftUI screens or app-only features.
+description: Design, write, review or modernise Swift libraries, packages and public APIs for Swift 6.4, with one obvious way to do each thing, compile-time memory and concurrency safety, and strong performance. Use whenever the user creates a Swift package, SDK, framework or module, designs or reviews a public Swift API, asks how a Swift type or function signature should look, migrates a library to Swift 6, sets up Package.swift, architecture rules, benchmarks and performance budgets, package traits, DocC or Swift Package Index, chooses a dependency for a library, fixes Sendable or isolation problems in library code, or wants to use noncopyable types, Span, typed throws, actors, Mutex or macros well, even if they never say "API design". Not for SwiftUI screens or app-only features.
 ---
 
 # Swift library design
@@ -27,9 +27,10 @@ When two goals conflict, take the higher one and tell the user what it cost. New
 6. **Choose isolation, ownership and lifetime** for each public type. Read `references/client.md` when the library talks to the outside world or keeps anything between calls. Read `references/safety.md` when the library has shared state, async work, resources or buffers.
 7. **Implement**, then read `references/performance.md` if there is a hot path or the user asks about speed.
 8. **Document** in the same change. Read `references/documentation.md` for the README, DocC and examples.
-9. **Verify.** Build and test with the strict settings below, and run the review at the end of this file. If no Swift toolchain is available, say plainly that the code has not been compiled.
+9. **Enforce.** For a library that will be maintained, turn the rules into tests and set budgets for time and memory. Read `references/enforcement.md`; `templates/Architecture/` is ready to copy.
+10. **Verify.** Build and test with the strict settings below, and run the review at the end of this file. If no Swift toolchain is available, say plainly that the code has not been compiled.
 
-For a review or migration, start at step 9, then propose changes in order of goal. Mark each as source-breaking or not.
+For a review or migration, start at step 10, then propose changes in order of goal. Mark each as source-breaking or not.
 
 ## One way to do things
 
@@ -273,6 +274,7 @@ Then check:
 - [ ] Every public option has an effect. Trace each configuration value to where it is read.
 - [ ] No failure is replaced by a default value, `try?` or an empty result without saying so.
 - [ ] No public case, type or stored state is unused.
+- [ ] The architecture rules and the budgets pass, if the package has them. No rule was weakened and no budget raised without a stated reason.
 - [ ] Each dependency is allowed by the order above, and each trait builds alone, together and off.
 
 ## What to give the user
@@ -290,4 +292,6 @@ Recommend one design. Offering a menu of equal options contradicts the point of 
 - `references/client.md`: clients instead of singletons, lifetime, test doubles, swift-dependencies, migration. Read when anything is kept between calls.
 - `references/safety.md`: isolation, `Sendable`, locks, cancellation, streams, ownership, spans, unsafe code. Read for any shared state, async, resource or buffer work.
 - `references/performance.md`: copies, allocation, generics, inlining, specialisation. Read for hot paths.
+- `references/enforcement.md`: architecture rules as tests, budgets for time and memory. Read when setting up or maintaining a library, or when a review finds the same problem twice.
+- `templates/Architecture/`: a test package with this skill's rules. Copy it and edit `Budget.swift`.
 - `references/evolution.md`: features from Swift 5.4 to 6.4 with versions, OS availability and old-to-new replacements. Read when modernising code, or before using a feature whose version or spelling you are unsure of.

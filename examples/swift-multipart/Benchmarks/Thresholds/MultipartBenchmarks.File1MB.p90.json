@@ -1,0 +1,14 @@
+{
+  "mallocBytesCount": {
+    "max": 3100000,
+    "min": 0
+  },
+  "mallocCountTotal": {
+    "max": 20,
+    "min": 0
+  },
+  "wallClock": {
+    "max": 2000000,
+    "min": 0
+  }
+}
