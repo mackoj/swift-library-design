@@ -2,7 +2,7 @@
 
 A library never decides how long something lives. The app creates a client, keeps it as long as it needs it, and drops it.
 
-Contents: [Why no singleton](#why-no-singleton) · [The client](#the-client) · [State and lifetime](#state-and-lifetime) · [Explain it to the consumer](#explain-it-to-the-consumer) · [With swift-dependencies](#with-swift-dependencies) · [Replacing a singleton](#replacing-a-singleton)
+Contents: [Why no singleton](#why-no-singleton) · [The client](#the-client) · [State and lifetime](#state-and-lifetime) · [Explain it to the consumer](#explain-it-to-the-consumer) · [In the app](#in-the-app) · [Replacing a singleton](#replacing-a-singleton)
 
 ## Why no singleton
 
@@ -100,30 +100,23 @@ At logout, drop it and create a new one.
 
 Cover four points: where to create it, what it holds while it is alive, what happens when two exist, and how to end it.
 
-## With swift-dependencies
+## In the app
 
-The client has the shape that [swift-dependencies](https://github.com/pointfreeco/swift-dependencies) expects, so an app that uses it can register the client in a few lines. The library doesn't depend on it. Put the snippet in the documentation:
+The client is a plain struct, so it fits any way of passing things around: an initializer, the SwiftUI environment, or a dependency injection library. Don't depend on one yourself. The app registers the client in a few lines, and the documentation can show how:
 
 ```swift
-import Dependencies
 import Forecasts
+import SwiftUI
 
-private enum ForecastClientKey: TestDependencyKey {
-  static var testValue: ForecastClient { .inMemory([:]) }
+extension EnvironmentValues {
+  @Entry var forecasts: ForecastClient = .inMemory([:])
 }
 
-extension DependencyValues {
-  var forecasts: ForecastClient {
-    get { self[ForecastClientKey.self] }
-    set { self[ForecastClientKey.self] = newValue }
-  }
-}
-
-// At launch, the app decides which one is live:
-prepareDependencies { $0.forecasts = liveClient }
+ForecastView()
+  .environment(\.forecasts, forecasts)   // the live one, created at launch
 ```
 
-If the library is only for the maintainer's own apps and those all use swift-dependencies, ask whether to build it in, behind a trait.
+If the library is only for the maintainer's own apps, and they all use the same injection library, ask whether to support it behind a trait.
 
 ## Replacing a singleton
 

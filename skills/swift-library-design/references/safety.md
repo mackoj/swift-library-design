@@ -69,6 +69,8 @@ Global state: none. A `static let` is only for constant values. Anything that ho
 
 ## Where async code runs
 
+`isolation.md` explains why this matters to users, and how to design for it.
+
 With `NonisolatedNonsendingByDefault`, a `nonisolated async` function runs on the caller's actor. This avoids hops and lets callers use non-`Sendable` values.
 
 - Leave it as the default for functions that mostly await other things.

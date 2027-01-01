@@ -92,7 +92,7 @@ An escape hatch for advanced use is fine when it is visibly lower level, reached
 
 Publish no singleton, no global `configure()`, and no default argument that hides one. A `.shared` instance exists before it is configured, can't be released, and can't be replaced in a test.
 
-If something must be kept between calls (a cache, a session, a connection), the library publishes a **client**: a `Sendable` struct of operations in the style of swift-dependencies, without depending on it. The app creates it, passes it around, and drops it.
+If something must be kept between calls (a cache, a session, a connection), the library publishes a **client**: a `Sendable` struct of operations. The app creates it, passes it around, and drops it.
 
 ```swift
 let forecasts = try ForecastClient.live(configuration: configuration)
@@ -103,15 +103,16 @@ let preview = ForecastClient.inMemory([paris: .sunny])
 
 Consumers who expect `.shared` need to be told what to do instead. In the documentation, explain where to create the client, what it holds, and how to end it. If the user asks for a singleton, explain this trade and give them the client. `references/client.md` has the pattern, the wording and the migration.
 
-## Expect to be isolated
+## Work in the caller's isolation
 
-To a careful app, your library is third-party code. It will call you from an actor, hide you behind a client of its own, and replace you in tests. So:
+Isolation is part of the public API. The best one fits into the isolation that the caller already has, and asks for nothing.
 
-- Assume nothing about the thread that you are called on, and don't choose one for the caller. No main-thread assumption, unless the library is about UI.
-- Everything that crosses the boundary is `Sendable`, easy to create and easy to compare.
-- Leave the process alone: no swizzling, no global handlers, no work at import.
+- **Users keep their ordinary objects.** A view model or a document that isn't `Sendable` can still do async work with your library. Publish `nonisolated(nonsending)` async functions, and ask for `@Sendable` only when a closure really runs somewhere else.
+- **When `await` returns, it has happened.** The effect is visible on the next line, and a test needs no `sleep`.
+- **Assume no thread, and choose none for the caller.** No main-thread assumption, unless the library is about UI.
+- **Be easy to wrap.** Careful apps put third-party code behind a boundary of their own. What crosses it is `Sendable`, easy to create and easy to compare. You change nothing global.
 
-If your library wraps an SDK itself, treat that SDK the same way: behind an actor, with none of its types in your API. `references/third-party.md` covers both sides.
+If a user has to write `assumeIsolated`, `@unchecked Sendable` or `Task { @MainActor in }` to use the library, that is a finding. `references/isolation.md` covers the design, and `references/third-party.md` covers wrapping an SDK and being wrapped.
 
 ## Make the type system carry the rules
 
@@ -319,12 +320,13 @@ Then check:
 - [ ] The library holds no global state. The documentation says who creates each client, and how long it lives.
 - [ ] Nothing in `Sources` can crash the app, and each input is checked before any work.
 - [ ] Each optional result means ordinary absence, and nothing else.
+- [ ] A `@MainActor` view model with ordinary properties can use every async function and event, and check the result on the next line.
 - [ ] The library works from any actor or thread, and a user can wrap it without `@preconcurrency import`.
 - [ ] Dependencies accept a range of versions. None is `exact:`, `branch:` or `revision:`.
 - [ ] Every async function responds to cancellation, and its docs say how.
 - [ ] No unstructured `Task` outlives its owner.
 - [ ] Each invalid state you can name is either unrepresentable or rejected at the edge.
-- [ ] Tests use the public API through a plain `import`, not `@testable`, for main behaviour.
+- [ ] Tests use the public API through a plain `import`, and show how the library is meant to be used.
 - [ ] Availability annotations, `platforms` and the tools version are the lowest the code allows.
 - [ ] Every public option has an effect. Trace each configuration value to where it is read.
 - [ ] No failure is replaced by a default value, `try?` or an empty result without saying so.
@@ -348,9 +350,10 @@ Recommend one design. Offering a menu of equal options contradicts the point of 
 - `references/audit.md`: how to audit a public API, what a finding looks like, and the report. Read for any review.
 - `references/customize.md`: the project's own rules, what maintainers usually change, and how to record it. Read at the start of work on a library.
 - `references/redesign.md`: a better API in front of an existing SDK or dependency, and how to move users to it. Read for any wrapper, facade or API overhaul.
-- `references/client.md`: clients instead of singletons, lifetime, test doubles, swift-dependencies, migration. Read when anything is kept between calls.
+- `references/client.md`: clients instead of singletons, lifetime, test doubles, migration. Read when anything is kept between calls.
+- `references/isolation.md`: fitting into the caller's isolation, closures, events, and what `await` promises. Read for any async or callback API.
 - `references/third-party.md`: wrapping an SDK you don't trust, and being a library that is easy to wrap. Read for any wrapper, and before publishing.
-- `references/testing.md`: how to structure tests and what to cover. Read when writing tests.
+- `references/testing.md`: tests as documentation, their structure, and what to cover. Read when writing tests.
 - `references/safety.md`: isolation, `Sendable`, locks, cancellation, streams, ownership, spans, unsafe code. Read for any shared state, async, resource or buffer work.
 - `references/performance.md`: copies, allocation, generics, inlining, specialisation. Read for hot paths.
 - `references/enforcement.md`: architecture rules as tests, budgets for time and memory. Read when setting up or maintaining a library, or when a review finds the same problem twice.

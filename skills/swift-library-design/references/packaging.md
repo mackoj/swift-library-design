@@ -26,7 +26,7 @@ import Foundation
 
 **Development tools never go in the root manifest.** Benchmarks, architecture rules, snapshot tools and sample apps each get a nested package (`Benchmarks/Package.swift`) that depends on `..`. Users then never resolve them.
 
-Don't make users adopt your architecture either. Dependency injection frameworks, loggers and UI toolkits belong to the app. Accept a value or a closure. `client.md` shows how to fit an app that uses swift-dependencies without depending on it.
+Don't make users adopt your architecture either. Dependency injection frameworks, loggers and UI toolkits belong to the app. Accept a value or a closure. `client.md` shows how a library fits into an app without knowing how the app passes things around.
 
 ## Version ranges
 

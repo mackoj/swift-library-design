@@ -84,6 +84,7 @@ Build it with warnings as errors in CI. Host it through Swift Package Index (see
 - Change the documentation in the same commit as the code. Search for the old name in `docs/`, `README.md` and the DocC catalog.
 - Copy every snippet of the README and the situations into a test, and assert the output that the text claims.
 - Put the snippets that must not compile in the README as comments, with the real diagnostic text copied from the compiler.
+- Treat the tests as documentation too: they show how the library is meant to be used (see `testing.md`).
 - Put longer examples in `Examples/`, as a nested package that CI builds.
 
 ## Publish it

@@ -49,14 +49,14 @@ Agents pick the skill up on their own when you work on a Swift package. To call 
 1. **Safety, then usage, then performance.** When they conflict, the higher one wins, and it tells you the cost.
 2. **One way.** No completion-handler twin, no `Result` twin, no convenience that repeats the core.
 3. **No singletons.** You create the client, keep it as long as you need it, and drop it. The documentation tells your users how.
-4. **Ready to be isolated.** Careful apps treat you as third-party code. You assume no thread, leak no types and change nothing global.
+4. **At home in the caller's isolation.** Users keep their ordinary objects, no thread is assumed, and when `await` returns, it has happened.
 5. **No crashes.** Inputs are checked first, and failures are typed errors. No `fatalError`, and no `nil` that means "it failed".
 6. **The type system carries the rules.** Validated types, typestates, `~Copyable` and typed errors before guards and documentation.
 7. **No dependencies.** Then Foundation, then `apple` and `swiftlang`. Integrations are traits, off by default, and version ranges stay wide.
 8. **The oldest OS the code allows.** It asks before raising the floor.
 9. **A wall you can work behind.** Nothing in a public signature stops you from rewriting what is behind it.
 10. **Promises are tests.** Architecture rules and budgets for time and memory run in CI.
-11. **Documentation is part of the API.** Each common situation has a complete example, and the examples are tests. Public libraries go on Swift Package Index.
+11. **Documentation is part of the API.** Each common situation has a complete example, the examples are tests, and the tests show how to use the library. Public libraries go on Swift Package Index.
 
 It knows the language from Swift 5.4 to 6.4, with the OS each feature needs.
 
@@ -75,6 +75,7 @@ These are defaults. What your project wrote down in `AGENTS.md`, `CODING_STANDAR
 | [`packaging.md`](skills/swift-library-design/references/packaging.md) | Manifest, dependencies, traits, platforms, Swift Package Index, CI |
 | [`documentation.md`](skills/swift-library-design/references/documentation.md) | README, DocC and examples |
 | [`client.md`](skills/swift-library-design/references/client.md) | Clients instead of singletons, and who owns the lifetime |
+| [`isolation.md`](skills/swift-library-design/references/isolation.md) | Fitting into the caller's isolation |
 | [`third-party.md`](skills/swift-library-design/references/third-party.md) | Wrapping an SDK you don't trust, and being easy to wrap |
 | [`testing.md`](skills/swift-library-design/references/testing.md) | What to test, and how |
 | [`safety.md`](skills/swift-library-design/references/safety.md) | Isolation, `Sendable`, cancellation, ownership, unsafe code |

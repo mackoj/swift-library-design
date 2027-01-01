@@ -1,6 +1,18 @@
 # Testing a library
 
+**Tests are documentation.** They show how the designer meant the library to be used, and unlike a README they can't be out of date. Many people open the tests first. Write them for those readers.
+
 Use Swift Testing: `@Suite`, `@Test`, `#expect`, `#require`. Test through the public API with a plain `import`, as a user would.
+
+## Tests that teach
+
+- **Order them like a guide.** The first test in a suite is the simplest use, and the edge cases come last.
+- **Write the code that you want users to copy:** real names, realistic values, the recommended way to create and keep things. No shortcut that only a test could take.
+- **Name the intent.** `@Test("Sends several files in one field")` says what the library is for. `testAppend2` says nothing.
+- **Keep the setup visible.** If a test needs 20 lines of preparation, so will the user. Fix the API before you hide it in a helper.
+- **Link them.** Point to the suite from the article about the same situation.
+
+In an audit, read the tests early: they show what the designer had in mind. Where a test uses `@testable`, a `sleep` or a special hook for something users need as well, the public API is missing something.
 
 ## Given, when, then
 

@@ -12,11 +12,12 @@ When a house rule and this skill disagree, follow the house rule without arguing
 
 | Topic | Default here | Common alternatives |
 |---|---|---|
+| Isolation | The caller's: `nonisolated(nonsending)` | `@MainActor` for a UI library |
 | Shared state | An `actor`. `Mutex` only when access must be synchronous | No locks at all; `Mutex` first, for hot paths |
 | Errors | Typed when the library creates them | Always typed; always untyped |
 | Error shape | `@nonexhaustive` enum to branch on, struct to report | One shape everywhere |
 | Dependencies | None, then Foundation, then `apple` and `swiftlang` | A short list of approved packages; the maintainer's own |
-| Dependency injection | A client struct, no framework | swift-dependencies built in, or behind a trait |
+| Dependency injection | A client struct, no framework | Support for the team's injection library, behind a trait |
 | Minimum OS and Swift | The oldest that the code allows | A fixed floor, shared by all of a team's packages |
 | Dependency versions | Wide ranges, never `exact:` | Narrower ranges for a package that breaks often |
 | Crashing on programmer errors | Never | `precondition` allowed in documented places |

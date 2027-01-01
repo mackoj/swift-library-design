@@ -21,10 +21,11 @@ One exception: if you come across something that can hurt people, such as leaked
 3. **Be a new user.** From the README alone, write the three most common jobs. Note each time you had to look something up, guess, import something else, or read the source. Those notes are your best findings.
 4. **Be a careless user.** Call things in the wrong order, twice, too early, from another thread, with an empty value. What compiles that shouldn't? What fails without a word?
 5. **Be a user who upgrades.** Which likely change inside would break their code? Look for types from dependencies, exposed storage, enums that will grow, and pinned versions.
-6. **Be a user who tests.** Can they test their own code without your network, your singleton or your device?
-7. **Go through the checklist** in `SKILL.md`, and check each suspicion against the code and its callers.
-8. **Rank by friction:** how many users meet it, how often, and what it costs them each time. Safety comes first.
-9. **Write the better version** of each, and check it against the jobs from step 3.
+6. **Be a user with a view model.** It is on the main actor, and has ordinary properties. Can it call the library, receive events and update itself without `assumeIsolated`, a hop or `@unchecked Sendable` (`isolation.md`)?
+7. **Be a user who tests.** Can they test their own code without your network, your singleton or your device? Can they check the result on the next line, without a `sleep`? Read the library's own tests as well: they show how it was meant to be used.
+8. **Go through the checklist** in `SKILL.md`, and check each suspicion against the code and its callers.
+9. **Rank by friction:** how many users meet it, how often, and what it costs them each time. Safety comes first.
+10. **Write the better version** of each, and check it against the jobs from step 3.
 
 ## A finding
 
