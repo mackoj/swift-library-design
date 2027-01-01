@@ -134,11 +134,13 @@ struct DetectorTests {
     let found = Detect.pinnedDependencies(
       in: scope(
         """
-        .package(url: "https://example.com/a.git", exact: "1.0.0")
-        .package(url: "https://example.com/b.git", branch: "main")
-        .package(url: "https://example.com/c.git", from: "1.0.0")
-        .package(url: "https://example.com/d.git", "509.0.0"..<"605.0.0")
+        let dependencies: [Package.Dependency] = [
+          .package(url: "https://example.com/a.git", exact: "1.0.0"),
+          .package(url: "https://example.com/b.git", branch: "main"),
+          .package(url: "https://example.com/c.git", from: "1.0.0"),
+          .package(url: "https://example.com/d.git", "509.0.0"..<"605.0.0"),
+        ]
         """))
-    #expect(found.map(\.location.line) == [1, 2])
+    #expect(found.map(\.location.line) == [2, 3])
   }
 }
