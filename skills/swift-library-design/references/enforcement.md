@@ -11,7 +11,7 @@ Contents: [Add the rules](#add-the-rules) · [Write a rule](#write-a-rule) · [A
 
 ## Add the rules
 
-`templates/Architecture/` in this skill is a ready package. It enforces this skill's main rules: no crashes, no global state, `Sendable` stated, one way to fail, documented API, an import budget, and no silenced tests.
+`templates/Architecture/` in this skill is a ready package. It enforces this skill's main rules: no crashes, no global state, `Sendable` stated, one way to fail, no thread assumptions, documented API, an import budget, open version ranges, and no silenced tests.
 
 1. Copy `templates/Architecture/` to the root of the library.
 2. Edit `Budget.swift`: the modules that any file may import, and those allowed behind a trait.

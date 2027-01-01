@@ -62,6 +62,24 @@ Good:
 final class Cache: @unchecked Sendable {}
 ```
 
+### The library never checks, assumes or picks the main thread.
+
+`library-assumes-no-thread`: Careful apps call third-party code from an actor of their own. An assumption about the thread crashes there, and a hop to the main thread slows the app down.
+
+**How to fix:** Use `async` functions, which resume where the caller was. If the library is about UI, mark its types `@MainActor` and let the compiler check it.
+
+Bad:
+
+```swift
+DispatchQueue.main.async { completion(image) }
+```
+
+Good:
+
+```swift
+return image
+```
+
 ## interface
 
 The public API. Read before you make anything public.
@@ -143,6 +161,24 @@ Good:
 #if MULTIPART_URLREQUEST
 public import Foundation
 #endif
+```
+
+### `Package.swift` pins no dependency to an exact version, a branch or a revision.
+
+`dependencies-accept-new-versions`: An app has one version of each package. A pin stops every user from taking a fix, and only this library can lift it.
+
+**How to fix:** Use `from:` with the oldest version that works, or a range for a package with many major versions.
+
+Bad:
+
+```swift
+.package(url: "https://github.com/apple/swift-http-types.git", exact: "1.5.1")
+```
+
+Good:
+
+```swift
+.package(url: "https://github.com/apple/swift-http-types.git", from: "1.5.1")
 ```
 
 ## testing

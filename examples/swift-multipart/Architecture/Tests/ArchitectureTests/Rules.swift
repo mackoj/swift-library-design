@@ -13,8 +13,9 @@ extension RuleCategory {
 
 /// Every rule, in the order of `docs/architecture-rules.md`.
 let allRules: [Rule] = [
-  .libraryNeverCrashes, .consumerOwnsTheLifetime, .uncheckedSendableExplainsItself, .publicTypesStateSendability,
-  .oneWayToFail, .publicAPIIsDocumented, .importsStayWithinBudget, .testsUseSwiftTesting, .testsAreNotDisabled,
+  .libraryNeverCrashes, .consumerOwnsTheLifetime, .uncheckedSendableExplainsItself, .libraryAssumesNoThread,
+  .publicTypesStateSendability, .oneWayToFail, .publicAPIIsDocumented, .importsStayWithinBudget,
+  .dependenciesAcceptNewVersions, .testsUseSwiftTesting, .testsAreNotDisabled,
 ]
 
 extension Rule {
@@ -46,6 +47,16 @@ extension Rule {
     howToFix: "Use a `Mutex` or an actor and drop `@unchecked`. If you can't, write the invariant in a `//` comment just above.",
     badExample: "final class Cache: @unchecked Sendable {}",
     goodExample: "// Safe: `storage` is only touched while `lock` is held.\nfinal class Cache: @unchecked Sendable {}"
+  )
+
+  static let libraryAssumesNoThread = Rule(
+    id: "library-assumes-no-thread",
+    title: "The library never checks, assumes or picks the main thread.",
+    category: .safety,
+    rationale: "Careful apps call third-party code from an actor of their own. An assumption about the thread crashes there, and a hop to the main thread slows the app down.",
+    howToFix: "Use `async` functions, which resume where the caller was. If the library is about UI, mark its types `@MainActor` and let the compiler check it.",
+    badExample: "DispatchQueue.main.async { completion(image) }",
+    goodExample: "return image"
   )
 
   static let publicTypesStateSendability = Rule(
@@ -86,6 +97,16 @@ extension Rule {
     howToFix: "Write the small part you need. For an integration, put the import behind a package trait. A new dependency is the maintainer's decision, made in `Budget.swift`.",
     badExample: "import Alamofire",
     goodExample: "#if MULTIPART_URLREQUEST\npublic import Foundation\n#endif"
+  )
+
+  static let dependenciesAcceptNewVersions = Rule(
+    id: "dependencies-accept-new-versions",
+    title: "`Package.swift` pins no dependency to an exact version, a branch or a revision.",
+    category: .dependencies,
+    rationale: "An app has one version of each package. A pin stops every user from taking a fix, and only this library can lift it.",
+    howToFix: "Use `from:` with the oldest version that works, or a range for a package with many major versions.",
+    badExample: ".package(url: \"https://github.com/apple/swift-http-types.git\", exact: \"1.5.1\")",
+    goodExample: ".package(url: \"https://github.com/apple/swift-http-types.git\", from: \"1.5.1\")"
   )
 
   static let testsUseSwiftTesting = Rule(

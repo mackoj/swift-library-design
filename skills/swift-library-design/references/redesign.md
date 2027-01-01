@@ -54,6 +54,8 @@ Traps to know:
 - **Keep the mapping in one place**, `internal`, next to the type it maps.
 - `internal import PrintCore` lets the compiler check all this: with `InternalImportsByDefault`, a leak is an error.
 
+If the SDK isn't safe to use concurrently, and few are, put it behind an actor as shown in `third-party.md`.
+
 Types from the user's own world, such as `URLRequest`, are not leaks.
 
 ## 4. Reveal detail on demand

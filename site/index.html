@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>swift-library-design: build Swift APIs people can rely on</title>
-<meta name="description" content="An agent skill for Swift libraries. It helps you put a wall between what your users call and what you change, so neither side has to wait for the other.">
+<meta name="description" content="An agent skill that audits the public API of your Swift library, shows where your users struggle, and proposes something simpler and safer.">
 <meta property="og:title" content="They call it. You change it.">
 <meta property="og:description" content="An agent skill for Swift APIs that are hard to misuse, rarely break, and leave you free to rewrite everything behind them.">
 <meta property="og:type" content="website">
@@ -201,7 +201,7 @@ footer ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8
       <p class="first">An API is a wall between two groups of people. On one side they build their app. On the other, you fix, speed up and replace things. When the wall is good, neither side has to wait for the other.</p>
       <p>You write an API once. They live with it every day. A vague name costs each of them ten minutes. A breaking change costs each of them an afternoon. A crash isn't even theirs to pay: it lands on the people who use their app.</p>
       <p>It works the other way too. An hour that you spend on a clearer function gives an hour back to everyone who calls it, and to everyone they ship it to. Few things you do at a keyboard reach that far.</p>
-      <p>Nobody will write to thank you. They'll use your library, it will work, and they'll go back to their own ideas. That's what good looks like from the other side.</p>
+      <p>People use what is comfortable. When it's simple and safe as well, they stop getting stuck, and the tickets stop arriving. Your week gets quieter. Their app gets better. The people who use that app never hear about any of it, and it just works for them. All three win, and it started with one signature.</p>
     </div>
   </div>
 </section>
@@ -216,6 +216,7 @@ footer ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8
   <div class="wall row"><p class="theirs">One obvious way to do each thing.</p><p class="yours">One path to test, document and make faster.</p></div>
   <div class="wall row"><p class="theirs">It never crashes, and it says what went wrong.</p><p class="yours">Errors with names, not stack traces.</p></div>
   <div class="wall row"><p class="theirs">They decide when it starts and when it ends.</p><p class="yours">No global state to reason about.</p></div>
+  <div class="wall row"><p class="theirs">It works from any thread, behind any wrapper.</p><p class="yours">A place in apps that trust nobody.</p></div>
   <div class="wall row"><p class="theirs">Nothing else comes along with it.</p><p class="yours">Nobody else's breaking change becomes yours.</p></div>
 </section>
 
@@ -271,15 +272,16 @@ time         0.1 ms   <em>budget 2 ms</em></pre>
   <div class="essay">
     <div>
       <div class="command"><code id="cmd">npx skills add mackoj/swift-library-design</code><button type="button" id="copy">Copy</button></div>
+      <p>It audits what your users see, and shows each problem in their code, next to a better version. What's behind the wall stays yours.</p>
       <p>It works with Claude Code, Cursor, Codex and the other agents that <a href="https://www.skills.sh">skills.sh</a> supports. Then ask for what you need:</p>
       <ul class="asks">
-        <li>Design a small keychain library</li>
-        <li>Review the public API of this package</li>
+        <li>Audit the public API of this package</li>
+        <li>Design the API of a small keychain library</li>
         <li>Put a better API in front of this SDK</li>
         <li>Get rid of our singletons without breaking everyone</li>
       </ul>
       <p>It starts from strong defaults, and the rules that your project wrote down always win. You decide what your library promises.</p>
-      <p>See <a href="https://github.com/mackoj/swift-library-design/blob/main/examples/README.md">seven APIs before and after</a>, or read <a href="https://github.com/mackoj/swift-library-design/tree/main/examples/swift-multipart">a complete package</a> built this way: no dependencies, tests, rules and budgets included.</p>
+      <p>Read <a href="https://github.com/mackoj/swift-library-design/blob/main/examples/audit.md">an example audit</a>, see <a href="https://github.com/mackoj/swift-library-design/blob/main/examples/README.md">seven APIs before and after</a>, or take apart <a href="https://github.com/mackoj/swift-library-design/tree/main/examples/swift-multipart">a complete package</a> built this way: no dependencies, tests, rules and budgets included.</p>
     </div>
   </div>
 </section>

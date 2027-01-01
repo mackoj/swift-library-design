@@ -26,6 +26,10 @@ struct ArchitectureTests {
     expectNone(try Self.sources().uncommentedUncheckedSendable, rule: .uncheckedSendableExplainsItself)
   }
 
+  @Test func libraryAssumesNoThread() throws {
+    expectNone(Detect.threadAssumptions(in: try Self.sources()), rule: .libraryAssumesNoThread)
+  }
+
   @Test func publicTypesStateSendability() throws {
     expectNone(Detect.typesSilentOnSendability(in: try Self.sources()), rule: .publicTypesStateSendability)
   }
@@ -42,6 +46,12 @@ struct ArchitectureTests {
     let found = Detect.importsOverBudget(
       in: try Self.sources(), allowed: Budget.imports, behind: Budget.importsBehind)
     expectNone(found, rule: .importsStayWithinBudget)
+  }
+
+  @Test func dependenciesAcceptNewVersions() throws {
+    let manifest = try Codebase().productionCode.in("/Package.swift")
+    #expect(!manifest.relativePaths.isEmpty)
+    expectNone(Detect.pinnedDependencies(in: manifest), rule: .dependenciesAcceptNewVersions)
   }
 
   @Test func testsUseSwiftTesting() throws {
