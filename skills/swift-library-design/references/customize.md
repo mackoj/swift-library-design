@@ -18,6 +18,7 @@ When a house rule and this skill disagree, follow the house rule without arguing
 | Dependencies | None, then Foundation, then `apple` and `swiftlang` | A short list of approved packages; the maintainer's own |
 | Dependency injection | A client struct, no framework | swift-dependencies built in, or behind a trait |
 | Minimum OS and Swift | The oldest that the code allows | A fixed floor, shared by all of a team's packages |
+| Dependency versions | Wide ranges, never `exact:` | Narrower ranges for a package that breaks often |
 | Crashing on programmer errors | Never | `precondition` allowed in documented places |
 | Advanced options | A trailing `configure` closure | A `Configuration` value passed in |
 | Documentation | Public API, README, situations, DocC | Internal library: README and doc comments only |

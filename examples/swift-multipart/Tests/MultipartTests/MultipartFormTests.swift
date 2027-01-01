@@ -5,11 +5,15 @@ import Testing
 struct MultipartFormTests {
   @Test("Writes each part, then the closing boundary")
   func wellFormed() throws {
+    // Given
     var form = MultipartForm(boundary: try .init("b1"))
+
+    // When
     form.append("Rex", named: "name")
     form.append(Array("hi".utf8), named: "photo", filename: "rex.png", contentType: .png)
     let body = form.finish()
 
+    // Then
     let expected = [
       "--b1",
       #"Content-Disposition: form-data; name="name""#,
@@ -29,10 +33,14 @@ struct MultipartFormTests {
 
   @Test("A file name can't add a header")
   func headerInjection() throws {
+    // Given
     var form = MultipartForm(boundary: try .init("b1"))
+
+    // When
     form.append([UInt8](), named: "file", filename: "a\"\r\nX-Evil: 1")
     let text = String(decoding: form.finish().bytes, as: UTF8.self)
 
+    // Then
     #expect(text.contains(#"filename="a%22%0D%0AX-Evil: 1""#))
   }
 

@@ -116,4 +116,29 @@ struct DetectorTests {
       allowed: ["Allowed"], behind: ["TRAIT": ["Guarded"]])
     #expect(found.map(\.location.line) == [2, 6])
   }
+
+  @Test func threadAssumptions() {
+    let found = Detect.threadAssumptions(
+      in: scope(
+        """
+        DispatchQueue.main.async { finish() }
+        if Thread.isMainThread { finish() }
+        MainActor.assumeIsolated { finish() }
+        dispatchPrecondition(condition: .onQueue(queue))
+        let bundle = Bundle.main
+        """))
+    #expect(found.map(\.location.line).sorted() == [1, 2, 3, 4])
+  }
+
+  @Test func pinnedDependencies() {
+    let found = Detect.pinnedDependencies(
+      in: scope(
+        """
+        .package(url: "https://example.com/a.git", exact: "1.0.0")
+        .package(url: "https://example.com/b.git", branch: "main")
+        .package(url: "https://example.com/c.git", from: "1.0.0")
+        .package(url: "https://example.com/d.git", "509.0.0"..<"605.0.0")
+        """))
+    #expect(found.map(\.location.line) == [1, 2])
+  }
 }

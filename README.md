@@ -43,13 +43,14 @@ Agents pick the skill up on their own when you work on a Swift package. To call 
 1. **Safety, then usage, then performance.** When they conflict, the higher one wins, and it tells you the cost.
 2. **One way.** No completion-handler twin, no `Result` twin, no convenience that repeats the core.
 3. **No singletons.** You create the client, keep it as long as you need it, and drop it. The documentation tells your users how.
-4. **No crashes.** Inputs are checked first, and failures are typed errors. No `fatalError`, and no `nil` that means "it failed".
-5. **The type system carries the rules.** Validated types, typestates, `~Copyable` and typed errors before guards and documentation.
-6. **No dependencies.** Then Foundation, then `apple` and `swiftlang`. Integrations are traits, off by default.
-7. **The oldest OS the code allows.** It asks before raising the floor.
-8. **A wall you can work behind.** Nothing in a public signature stops you from rewriting what is behind it.
-9. **Promises are tests.** Architecture rules and budgets for time and memory run in CI.
-10. **Documentation is part of the API.** Each common situation has a complete example, and the examples are tests. Public libraries go on Swift Package Index.
+4. **Ready to be isolated.** Careful apps treat you as third-party code. You assume no thread, leak no types and change nothing global.
+5. **No crashes.** Inputs are checked first, and failures are typed errors. No `fatalError`, and no `nil` that means "it failed".
+6. **The type system carries the rules.** Validated types, typestates, `~Copyable` and typed errors before guards and documentation.
+7. **No dependencies.** Then Foundation, then `apple` and `swiftlang`. Integrations are traits, off by default, and version ranges stay wide.
+8. **The oldest OS the code allows.** It asks before raising the floor.
+9. **A wall you can work behind.** Nothing in a public signature stops you from rewriting what is behind it.
+10. **Promises are tests.** Architecture rules and budgets for time and memory run in CI.
+11. **Documentation is part of the API.** Each common situation has a complete example, and the examples are tests. Public libraries go on Swift Package Index.
 
 It knows the language from Swift 5.4 to 6.4, with the OS each feature needs.
 
@@ -67,9 +68,11 @@ These are defaults. What your project wrote down in `AGENTS.md`, `CODING_STANDAR
 | [`packaging.md`](skills/swift-library-design/references/packaging.md) | Manifest, dependencies, traits, platforms, Swift Package Index, CI |
 | [`documentation.md`](skills/swift-library-design/references/documentation.md) | README, DocC and examples |
 | [`client.md`](skills/swift-library-design/references/client.md) | Clients instead of singletons, and who owns the lifetime |
+| [`third-party.md`](skills/swift-library-design/references/third-party.md) | Wrapping an SDK you don't trust, and being easy to wrap |
+| [`testing.md`](skills/swift-library-design/references/testing.md) | What to test, and how |
 | [`safety.md`](skills/swift-library-design/references/safety.md) | Isolation, `Sendable`, cancellation, ownership, unsafe code |
 | [`enforcement.md`](skills/swift-library-design/references/enforcement.md) | Rules as tests, budgets for time and memory |
-| [`templates/Architecture`](skills/swift-library-design/templates/Architecture) | Nine ready rules, on [swift-llm-check](https://github.com/mackoj/swift-llm-check) |
+| [`templates/Architecture`](skills/swift-library-design/templates/Architecture) | Eleven ready rules, on [swift-llm-check](https://github.com/mackoj/swift-llm-check) |
 | [`performance.md`](skills/swift-library-design/references/performance.md) | Copies, allocation, generics, inlining |
 | [`evolution.md`](skills/swift-library-design/references/evolution.md) | Features by version, and what each one replaces |
 

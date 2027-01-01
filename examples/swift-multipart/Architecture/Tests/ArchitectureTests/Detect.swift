@@ -25,6 +25,22 @@ enum Detect {
     scope.containing(".shared").nodes(of: MemberAccessExprSyntax.self) { $0.node.declName.baseName.text == "shared" }
   }
 
+  /// `DispatchQueue.main`, `Thread.isMainThread`, `assumeIsolated`, `dispatchPrecondition`.
+  static func threadAssumptions(in scope: Scope) -> [Match<Syntax>] {
+    let members = scope.nodes(of: MemberAccessExprSyntax.self) { match in
+      let name = match.node.declName.baseName.text
+      return name == "isMainThread" || (name == "main" && match.node.base?.trimmedDescription == "DispatchQueue")
+    }
+    return members.map(\.erased) + scope.calls(named: "assumeIsolated", "dispatchPrecondition").map(\.erased)
+  }
+
+  /// `.package(…)` with `exact:`, `branch:` or `revision:`.
+  static func pinnedDependencies(in scope: Scope) -> [Match<FunctionCallExprSyntax>] {
+    scope.calls(named: "package").filter { call in
+      ["exact", "branch", "revision"].contains { call.node.argument(labeled: $0) != nil }
+    }
+  }
+
   /// Public types that say nothing about `Sendable`, in the type or in an extension of it. An enum without cases is a
   /// namespace, and an `Error` is always `Sendable`.
   static func typesSilentOnSendability(in scope: Scope) -> [Declaration] {

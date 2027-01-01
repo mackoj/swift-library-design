@@ -1,6 +1,6 @@
 # Packaging
 
-Contents: [Dependencies](#dependencies) · [Traits for integrations](#traits-for-integrations) · [Platforms and toolchain](#platforms-and-toolchain) · [Products and targets](#products-and-targets) · [Swift Package Index](#swift-package-index) · [Continuous integration](#continuous-integration)
+Contents: [Dependencies](#dependencies) · [Version ranges](#version-ranges) · [Traits for integrations](#traits-for-integrations) · [Platforms and toolchain](#platforms-and-toolchain) · [Products and targets](#products-and-targets) · [Swift Package Index](#swift-package-index) · [Continuous integration](#continuous-integration)
 
 ## Dependencies
 
@@ -27,6 +27,29 @@ import Foundation
 **Development tools never go in the root manifest.** Benchmarks, architecture rules, snapshot tools and sample apps each get a nested package (`Benchmarks/Package.swift`) that depends on `..`. Users then never resolve them.
 
 Don't make users adopt your architecture either. Dependency injection frameworks, loggers and UI toolkits belong to the app. Accept a value or a closure. `client.md` shows how to fit an app that uses swift-dependencies without depending on it.
+
+## Version ranges
+
+One package graph has one version of each dependency. If you hold a package back, you hold back your users and everything else they depend on. They can't fix that; only you can.
+
+```swift
+.package(url: "https://github.com/apple/swift-http-types.git", from: "1.5.1"),
+```
+
+- **Never use `exact:`, `branch:` or `revision:` in a library.** They block users from a security fix, and a tagged release that depends on a branch can't be resolved at all.
+- Use `from:` with the **oldest** version that has what you need, not the newest that exists. Test that version as well, so that the claim is true.
+- Avoid `.upToNextMinor`. It locks out the fixes you want.
+- When a dependency releases a new major version, check whether your code works with both, and accept both: `"1.5.0"..<"3.0.0"`.
+- Don't commit `Package.resolved` in a library. Users resolve their own versions.
+
+**swift-syntax needs a wide range.** It releases a major version with each Swift release, and every macro in an app has to agree on one. Start at the oldest version you test, and end above the latest release:
+
+```swift
+// Latest release: 604 (Swift 6.4).
+.package(url: "https://github.com/swiftlang/swift-syntax", "509.0.0"..<"605.0.0"),
+```
+
+Raise the upper bound as soon as the next version is in beta, before Swift ships. Put `#if canImport(SwiftSyntax600)` around what differs, and build against the oldest and the newest in CI. Not needing swift-syntax at all is better still.
 
 ## Traits for integrations
 

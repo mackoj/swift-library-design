@@ -88,6 +88,16 @@ let preview = ForecastClient.inMemory([paris: .sunny])
 
 Consumers who expect `.shared` need to be told what to do instead. In the documentation, explain where to create the client, what it holds, and how to end it. If the user asks for a singleton, explain this trade and give them the client. `references/client.md` has the pattern, the wording and the migration.
 
+## Expect to be isolated
+
+To a careful app, your library is third-party code. It will call you from an actor, hide you behind a client of its own, and replace you in tests. So:
+
+- Assume nothing about the thread that you are called on, and don't choose one for the caller. No main-thread assumption, unless the library is about UI.
+- Everything that crosses the boundary is `Sendable`, easy to create and easy to compare.
+- Leave the process alone: no swizzling, no global handlers, no work at import.
+
+If your library wraps an SDK itself, treat that SDK the same way: behind an actor, with none of its types in your API. `references/third-party.md` covers both sides.
+
 ## Make the type system carry the rules
 
 **Parse at the edge.** Validate once in an initializer, and then accept only the validated type.
@@ -271,7 +281,7 @@ var strictSettings: [SwiftSetting] {
 - Do not set `.defaultIsolation(MainActor.self)` on a general-purpose library. It suits apps and UI-only packages.
 - Write `public import` only where a dependency's types appear in your API.
 
-**Dependencies, in order of preference:** none; then `FoundationEssentials` or Foundation; then packages from `apple` or `swiftlang`. For a library that is only for the maintainer's own use, packages from their own GitHub account are fine too. For anything else, stop and ask, with what it saves and what it costs. An integration with someone else's types goes behind a package trait that is off by default. `references/packaging.md` has the patterns.
+**Dependencies, in order of preference:** none; then `FoundationEssentials` or Foundation; then packages from `apple` or `swiftlang`. For a library that is only for the maintainer's own use, packages from their own GitHub account are fine too. For anything else, stop and ask, with what it saves and what it costs. Accept a range of versions, as wide as you can test, and never `exact:`. An integration with someone else's types goes behind a package trait that is off by default. `references/packaging.md` has the patterns.
 
 For an existing package, turn the settings on one at a time. `swift package migrate --to-feature <Name>` applies the fix-its for the features that support it.
 
@@ -280,7 +290,7 @@ For an existing package, turn the settings on one at a time. `swift package migr
 Search for the usual suspects. Each hit needs a written justification or a fix:
 
 ```bash
-grep -rnE '@unchecked Sendable|nonisolated\(unsafe\)|@preconcurrency|assumeIsolated|Unsafe[A-Z]|\bunsafe |unowned|Task\.detached|Task \{|DispatchQueue|DispatchSemaphore|NSLock|with(Checked|Unsafe)(Throwing)?Continuation|@escaping .*Void|try!|as!|fatalError|precondition|assertionFailure|static (let|var) (shared|default|current)|\.shared|\[String: Any\]|public import|@_' Sources
+grep -rnE '@unchecked Sendable|nonisolated\(unsafe\)|@preconcurrency|assumeIsolated|Unsafe[A-Z]|\bunsafe |unowned|Task\.detached|Task \{|DispatchQueue|DispatchSemaphore|NSLock|with(Checked|Unsafe)(Throwing)?Continuation|@escaping .*Void|DispatchQueue\.main|isMainThread|try!|as!|fatalError|precondition|assertionFailure|static (let|var) (shared|default|current)|\.shared|\[String: Any\]|public import|@_' Sources
 ```
 
 Then check:
@@ -294,6 +304,8 @@ Then check:
 - [ ] The library holds no global state. The documentation says who creates each client, and how long it lives.
 - [ ] Nothing in `Sources` can crash the app, and each input is checked before any work.
 - [ ] Each optional result means ordinary absence, and nothing else.
+- [ ] The library works from any actor or thread, and a user can wrap it without `@preconcurrency import`.
+- [ ] Dependencies accept a range of versions. None is `exact:`, `branch:` or `revision:`.
 - [ ] Every async function responds to cancellation, and its docs say how.
 - [ ] No unstructured `Task` outlives its owner.
 - [ ] Each invalid state you can name is either unrepresentable or rejected at the edge.
@@ -321,6 +333,8 @@ Recommend one design. Offering a menu of equal options contradicts the point of 
 - `references/customize.md`: the project's own rules, what maintainers usually change, and how to record it. Read at the start of work on a library.
 - `references/redesign.md`: a better API in front of an existing SDK or dependency, and how to move users to it. Read for any wrapper, facade or API overhaul.
 - `references/client.md`: clients instead of singletons, lifetime, test doubles, swift-dependencies, migration. Read when anything is kept between calls.
+- `references/third-party.md`: wrapping an SDK you don't trust, and being a library that is easy to wrap. Read for any wrapper, and before publishing.
+- `references/testing.md`: how to structure tests and what to cover. Read when writing tests.
 - `references/safety.md`: isolation, `Sendable`, locks, cancellation, streams, ownership, spans, unsafe code. Read for any shared state, async, resource or buffer work.
 - `references/performance.md`: copies, allocation, generics, inlining, specialisation. Read for hot paths.
 - `references/enforcement.md`: architecture rules as tests, budgets for time and memory. Read when setting up or maintaining a library, or when a review finds the same problem twice.
