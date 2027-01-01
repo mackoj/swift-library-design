@@ -45,3 +45,30 @@ jobs:
         run: swift test --traits URLRequest
       - name: Release build
         run: swift build -c release
+
+  rules:
+    name: Example's architecture rules
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The skill's template is the same package
+        run: diff -r --exclude Budget.swift examples/swift-multipart/Architecture skills/swift-library-design/templates/Architecture
+      - name: Check the rules
+        working-directory: examples/swift-multipart
+        run: swift test --package-path Architecture
+
+  budgets:
+    name: Example's performance budgets
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: swift:6.4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the budgets
+        working-directory: examples/swift-multipart/Benchmarks
+        run: swift package benchmark thresholds check

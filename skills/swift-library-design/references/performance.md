@@ -1,6 +1,6 @@
 # Performance
 
-Measure first, in release mode, with a benchmark that resembles real use (`swift build -c release`, Instruments, or the package-benchmark library). Report numbers before and after. Undo any change that makes the code harder to read and doesn't show up in the numbers.
+Measure first, in release mode, with a benchmark that resembles real use (Instruments, or ordo-one/benchmark as shown in `enforcement.md`). Report numbers before and after. Undo any change that makes the code harder to read and doesn't show up in the numbers.
 
 ## Design choices that are hard to change later
 

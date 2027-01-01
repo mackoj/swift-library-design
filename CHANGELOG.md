@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this skill. Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a minor version may change what the skill recommends.
+
+## 0.1.0 — 2027-01-01
+
+First release.
+
+### Added
+
+- The `swift-library-design` skill: a workflow that starts from the call site, one way to do each thing, types that carry the rules, typed errors, no singletons, no crashes, and a review checklist.
+- Guides for your own rules, clients and lifetime, redesigning an existing SDK, packaging and Swift Package Index, documentation, safety, performance, and rules and budgets.
+- A list of Swift features from 5.4 to 6.4, with the OS each one needs and what it replaces.
+- `templates/Architecture`: nine architecture rules as tests, on swift-llm-check.
+- Seven before-and-after examples, and `swift-multipart`, a complete package with no dependencies, tests, rules and budgets. CI builds it on Swift 6.2 and 6.4.
+- A website.

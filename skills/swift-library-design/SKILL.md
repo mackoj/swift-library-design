@@ -1,6 +1,6 @@
 ---
 name: swift-library-design
-description: Design, write, review or modernise Swift libraries, packages and public APIs for Swift 6.4, with one obvious way to do each thing, compile-time memory and concurrency safety, and strong performance. Use whenever the user creates a Swift package, SDK, framework or module, designs or reviews a public Swift API, asks how a Swift type or function signature should look, migrates a library to Swift 6, sets up Package.swift, package traits, DocC or Swift Package Index, chooses a dependency for a library, fixes Sendable or isolation problems in library code, or wants to use noncopyable types, Span, typed throws, actors, Mutex or macros well, even if they never say "API design". Not for SwiftUI screens or app-only features.
+description: Design, write, review or modernise Swift libraries, packages and public APIs for Swift 6.4, with one obvious way to do each thing, compile-time memory and concurrency safety, and strong performance. Use whenever the user creates a Swift package, SDK, framework or module, designs or reviews a public Swift API, asks how a Swift type or function signature should look, migrates a library to Swift 6, sets up Package.swift, architecture rules, benchmarks and performance budgets, package traits, DocC or Swift Package Index, chooses a dependency for a library, fixes Sendable or isolation problems in library code, wraps or redesigns an SDK that is painful to use, or wants to use noncopyable types, Span, typed throws, actors, Mutex or macros well, even if they never say "API design". Not for SwiftUI screens or app-only features.
 ---
 
 # Swift library design
@@ -19,17 +19,40 @@ When two goals conflict, take the higher one and tell the user what it cost. New
 
 ## Workflow
 
-1. **Establish the constraints.** Read `Package.swift` and the existing public surface. Find the platforms, minimum OS, toolchain, and whether the library ships as source or as a binary framework (library evolution). Support the oldest OS the design allows. If neither the project nor the user says what the floor is and a feature you want would raise it, ask before raising it: it decides who can adopt the library, and many new standard library types do not back-deploy. State your other assumptions instead of asking.
+1. **Establish the constraints.** Read the project's own rules (`AGENTS.md`, `CODING_STANDARDS.md`, `CONSTRAINTS.md`): they win over this skill, and `references/customize.md` says how to apply and record them. Read `Package.swift` and the existing public surface. Find the platforms, minimum OS, toolchain, and whether the library ships as source or as a binary framework (library evolution). Support the oldest OS the design allows. If neither the project nor the user says what the floor is and a feature you want would raise it, ask before raising it: it decides who can adopt the library, and many new standard library types do not back-deploy. State your other assumptions instead of asking.
 2. **Write the call site first.** Write the 3 to 5 snippets a user would put in their README, before any type. If a snippet needs a comment to be understood, the API is wrong.
 3. **Derive the smallest surface** that compiles those snippets. Everything else is `internal`, or `package` when sibling modules need it.
 4. **Push rules into types** (see below).
 5. **Choose the dependencies and the manifest.** Read `references/packaging.md` for a new package, a new dependency, traits, platforms or Swift Package Index.
 6. **Choose isolation, ownership and lifetime** for each public type. Read `references/client.md` when the library talks to the outside world or keeps anything between calls. Read `references/safety.md` when the library has shared state, async work, resources or buffers.
 7. **Implement**, then read `references/performance.md` if there is a hot path or the user asks about speed.
-8. **Document** in the same change. Read `references/documentation.md` for the README, DocC and examples.
-9. **Verify.** Build and test with the strict settings below, and run the review at the end of this file. If no Swift toolchain is available, say plainly that the code has not been compiled.
+8. **Document** in the same change. This is not optional: an undocumented API isn't finished. Show the situations that users will really be in, with a complete example for each. Read `references/documentation.md`, and prepare a public library for Swift Package Index.
+9. **Enforce.** For a library that will be maintained, turn the rules into tests and set budgets for time and memory. Read `references/enforcement.md`; `templates/Architecture/` is ready to copy.
+10. **Verify.** Build and test with the strict settings below, and run the review at the end of this file. If no Swift toolchain is available, say plainly that the code has not been compiled.
 
-For a review or migration, start at step 9, then propose changes in order of goal. Mark each as source-breaking or not.
+To improve an existing SDK, or to wrap a dependency that is hard to use, follow `references/redesign.md`. It puts a new module in front and keeps the old API working.
+
+For a review or migration, start at step 10, then propose changes in order of goal. Mark each as source-breaking or not.
+
+## The interface is a wall
+
+Good design is what lets two groups of people work without waiting for each other. Users build on one side. Maintainers fix, speed up and replace things on the other, and nobody notices. So, for each thing you make public, ask: **could I rewrite what is behind this without touching a user's code?**
+
+- No type from a dependency appears in a public signature. Otherwise its breaking changes become yours.
+- Promise what the user needs, not how it is done: no storage, no wire format, no threading detail that isn't part of the contract.
+- Leave room to grow: `@nonexhaustive` enums, opaque results (`some AsyncSequence<Event, Never>`), structs with initializers you control.
+- A breaking change costs every user an afternoon. Collect them, ship them rarely, and give each one a migration.
+
+## Simplicity first
+
+Write the least code that solves the stated problem, and not a general version of it.
+
+- No option, parameter, type or protocol that nobody asked for. An abstraction needs two real users.
+- Boring code wins. An `if`, a `switch` or a plain struct beats a pattern. Of two correct designs, take the shorter.
+- No error handling for what the types already rule out.
+- Delete what is no longer used.
+
+Before you hand it over, ask whether a senior Swift engineer would call it overcomplicated. If 200 lines could be 50, rewrite them. Type-safe does not mean elaborate: each type in the sections below has to prevent a mistake that someone would really make.
 
 ## One way to do things
 
@@ -37,7 +60,7 @@ Every duplicate path costs the user a decision and costs you two behaviours to m
 
 | Question | The one way |
 |---|---|
-| Optional settings | Default arguments, or one `Configuration` struct once there are more than about 4. Not overload families, not a builder |
+| Optional settings | Default arguments. Beyond about 4, one `Configuration` struct, passed in or edited in a trailing closure: `{ $0.retries = 3 }`. Not overload families, not both forms |
 | Async work | `async` functions. No completion-handler twin, no Combine twin |
 | Failure | `throws`, with a typed error if possible. No `Result`-returning twin, and never `nil` for a failure |
 | Values over time | One `AsyncSequence`. Not a delegate plus a stream plus a callback |
@@ -128,6 +151,10 @@ extension Checkout where State == Paying {
 ```
 
 Write this by hand for a few states. It earns its cost when calling things in the wrong order is a real bug (payments, pairing, sessions). For state that a UI observes or that is stored, an enum with payloads is simpler.
+
+**Name what is not there.** If "none" has a meaning, give it a name, such as `Environment.unspecified`, instead of a `nil` that each reader has to interpret.
+
+**Type-check each element of a list.** When users describe a structure, a result builder checks every part. An array of `Any` checks nothing.
 
 **Offer choices by static member lookup**, so that autocomplete lists them after a dot.
 
@@ -258,10 +285,12 @@ grep -rnE '@unchecked Sendable|nonisolated\(unsafe\)|@preconcurrency|assumeIsola
 
 Then check:
 
+- [ ] Each common situation has a complete example in the documentation, including what to do when it fails and how to test code that uses the library.
 - [ ] A test compiles the README snippets, and nobody could plausibly write them a second way.
+- [ ] `grep` for each changed symbol in `docs/`, `README.md` and the DocC catalog finds nothing out of date.
 - [ ] Every `public` symbol is used by a snippet or justified in one sentence.
 - [ ] Every public type states its sendability: `Sendable`, or `~Sendable` on purpose.
-- [ ] No unsafe type appears in a public signature.
+- [ ] No unsafe type, and no type from a dependency, appears in a public signature.
 - [ ] The library holds no global state. The documentation says who creates each client, and how long it lives.
 - [ ] Nothing in `Sources` can crash the app, and each input is checked before any work.
 - [ ] Each optional result means ordinary absence, and nothing else.
@@ -273,12 +302,14 @@ Then check:
 - [ ] Every public option has an effect. Trace each configuration value to where it is read.
 - [ ] No failure is replaced by a default value, `try?` or an empty result without saying so.
 - [ ] No public case, type or stored state is unused.
+- [ ] The architecture rules and the budgets pass, if the package has them. No rule was weakened and no budget raised without a stated reason.
 - [ ] Each dependency is allowed by the order above, and each trait builds alone, together and off.
 
 ## What to give the user
 
 - For a **new library**: the call-site snippets, the public surface, the implementation, tests, and a short list of decisions with what each one rules out.
 - For a **review**: say what you read and what you skipped. Give findings ordered by goal, and confirmed defects before design opinions. Check each by reading its callers. Each has the file and line, the misuse that shows the problem, a before/after, and whether the fix breaks source. Name the parts that are already good, and use them as the model when the same codebase has one. End with an order of work that starts with changes that don't break source.
+- For a **redesign**: the baseline table, the first screen, the leak table, the new module, and the migration guide with its costs.
 - For a **single signature question**: one recommended answer and the reason. Mention an alternative only if a constraint you can't see would change the choice.
 
 Recommend one design. Offering a menu of equal options contradicts the point of this skill.
@@ -287,7 +318,11 @@ Recommend one design. Offering a menu of equal options contradicts the point of 
 
 - `references/packaging.md`: manifest, dependency policy, traits, platforms, Swift Package Index, CI. Read for a new package or any manifest change.
 - `references/documentation.md`: README, DocC, examples and keeping them true. Read when publishing or changing public API.
+- `references/customize.md`: the project's own rules, what maintainers usually change, and how to record it. Read at the start of work on a library.
+- `references/redesign.md`: a better API in front of an existing SDK or dependency, and how to move users to it. Read for any wrapper, facade or API overhaul.
 - `references/client.md`: clients instead of singletons, lifetime, test doubles, swift-dependencies, migration. Read when anything is kept between calls.
 - `references/safety.md`: isolation, `Sendable`, locks, cancellation, streams, ownership, spans, unsafe code. Read for any shared state, async, resource or buffer work.
 - `references/performance.md`: copies, allocation, generics, inlining, specialisation. Read for hot paths.
+- `references/enforcement.md`: architecture rules as tests, budgets for time and memory. Read when setting up or maintaining a library, or when a review finds the same problem twice.
+- `templates/Architecture/`: a test package with this skill's rules. Copy it and edit `Budget.swift`.
 - `references/evolution.md`: features from Swift 5.4 to 6.4 with versions, OS availability and old-to-new replacements. Read when modernising code, or before using a feature whose version or spelling you are unsure of.

@@ -1,0 +1,6 @@
+# What the rules in Architecture/ read. `Codebase()` finds the package root here.
+excludes:
+  - Architecture
+  - Benchmarks
+  - docs
+testSuffixes: [Tests]
