@@ -51,6 +51,10 @@ request.setBody(body)
 
 Both are separate packages, so users of the library never resolve their dependencies.
 
+## Situations
+
+Complete examples for a photo upload, several files in one field, types from outside, other HTTP clients and tests are in [Situations](Sources/Multipart/Multipart.docc/Situations.md).
+
 ## Errors
 
 Building a form never fails. Only text you validate can: `try ContentType("image/heic")` throws `InvalidContentType`, and `try MultipartForm.Boundary("b1")` throws a `BoundaryError` that says why.

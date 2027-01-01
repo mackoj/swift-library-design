@@ -72,9 +72,3 @@ jobs:
       - name: Check the budgets
         working-directory: examples/swift-multipart/Benchmarks
         run: swift package benchmark thresholds check
-      - name: TEMP a small budget must fail
-        working-directory: examples/swift-multipart/Benchmarks
-        run: |
-          sed -i 's/"max": 20,/"max": 3,/' Thresholds/*File1MB*
-          cat Thresholds/*File1MB*
-          if swift package benchmark thresholds check; then echo DIDNOTFAIL; exit 1; else echo FAILSASEXPECTED; fi

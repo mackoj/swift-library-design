@@ -49,15 +49,20 @@ Agents pick the skill up on their own when you work on a Swift package. To call 
 7. **The oldest OS the code allows.** It asks before raising the floor.
 8. **A wall you can work behind.** Nothing in a public signature stops you from rewriting what is behind it.
 9. **Promises are tests.** Architecture rules and budgets for time and memory run in CI.
-10. **Documentation the compiler checks.** README snippets are tests.
+10. **Documentation is part of the API.** Each common situation has a complete example, and the examples are tests. Public libraries go on Swift Package Index.
 
 It knows the language from Swift 5.4 to 6.4, with the OS each feature needs.
+
+## Make it yours
+
+These are defaults. What your project wrote down in `AGENTS.md`, `CODING_STANDARDS.md` or `CONSTRAINTS.md` wins. Tell the agent what you want to be different ("locks are fine here", "we support iOS 15"), and it records the exception with its reason. [`customize.md`](skills/swift-library-design/references/customize.md) lists what people usually change.
 
 ## What's inside
 
 | File | Read for |
 |---|---|
 | [`SKILL.md`](skills/swift-library-design/SKILL.md) | The workflow, the rules and the review checklist |
+| [`customize.md`](skills/swift-library-design/references/customize.md) | Your own rules, and how to record them |
 | [`redesign.md`](skills/swift-library-design/references/redesign.md) | A better API in front of an existing SDK, and moving people to it |
 | [`packaging.md`](skills/swift-library-design/references/packaging.md) | Manifest, dependencies, traits, platforms, Swift Package Index, CI |
 | [`documentation.md`](skills/swift-library-design/references/documentation.md) | README, DocC and examples |

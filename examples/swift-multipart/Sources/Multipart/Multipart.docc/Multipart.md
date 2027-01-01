@@ -14,6 +14,10 @@ The whole body is built in memory. To send files too large for that, use a strea
 
 ## Topics
 
+### Examples
+
+- <doc:Situations>
+
 ### Building a form
 
 - ``MultipartForm``

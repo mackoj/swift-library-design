@@ -10,12 +10,14 @@ Take the first row that fits. Each step down costs the caller more.
 |---|---|
 | No shared mutable state | `struct`, `Sendable` |
 | Mutable state owned by one caller | `struct` with `mutating` methods, or a non-`Sendable` class |
-| Shared state, short synchronous critical sections | `final class: Sendable` with a `Mutex` |
-| A single shared counter or flag | `Atomic` |
-| Shared state whose operations must `await`, or which coordinates work | `actor` |
+| Shared mutable state | `actor` |
+| The same, but callers must use it synchronously, for a very short time | `final class: Sendable` with a `Mutex` |
+| A single shared counter or flag, used synchronously | `Atomic` |
 | State that belongs to the UI | `@MainActor` type |
 
-Do not make a type an actor just to silence the compiler: every caller then has to `await`, and every `await` is a point where state can change.
+Do not make a type an actor just to silence the compiler. Every caller then has to `await`, and every `await` is a point where state can change. Often the better answer is to remove the shared state. Some projects allow no locks at all, and others prefer them: follow the house rule.
+
+When a lock is right, it stays private and small:
 
 ```swift
 import Synchronization

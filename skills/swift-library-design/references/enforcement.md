@@ -29,6 +29,8 @@ Contents: [Add the rules](#add-the-rules) · [Write a rule](#write-a-rule) · [A
 5. Point `AGENTS.md` at `docs/architecture-rules.md`, so that agents read the rules before they write code.
 6. Run `swift test --package-path Architecture` in CI, on macOS.
 
+Adapt the rules to the library. They are a starting point, not a standard: see `customize.md`.
+
 ## Write a rule
 
 Write one when the same review comment comes up twice, or when a promise in the README could be broken without anyone noticing ("no dependencies", "never reads the clock").
