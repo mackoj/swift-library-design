@@ -1,0 +1,67 @@
+# swift-library-design
+
+An agent skill for Swift libraries that are **hard to misuse**: one obvious way to do each thing, safe at compile time, fast, and with no dependencies you didn't ask for.
+
+```bash
+npx skills add mackoj/swift-library-design
+```
+
+It works with Claude Code, Cursor, Codex and the other agents that [skills.sh](https://www.skills.sh) supports.
+
+## What it changes
+
+Ask for a multipart body, and instead of a `Data` you can forget to close, you get this:
+
+```swift
+var form = MultipartForm()
+form.append("Rex", named: "name")
+form.append(pngBytes, named: "photo", filename: "rex.png", contentType: .png)
+let body = form.finish()
+
+form.append("late", named: "note")   // does not compile: `finish()` consumed the form
+```
+
+There are [seven before-and-after examples](examples/README.md), and the [complete package](examples/swift-multipart): no dependencies, a `URLRequest` adapter behind a trait, tests, DocC, and ready for Swift Package Index.
+
+## Ask for
+
+- "Design a small keychain library." → call sites first, then the smallest API that compiles them
+- "Review the public API of this package." → findings with the line, the misuse and the fix
+- "Move this callback SDK to Swift 6." → an order of work that starts with what doesn't break anyone
+- "Get rid of our `.shared` managers." → a client your app owns, and a migration that doesn't break everyone at once
+- "Should this be an actor?" → one answer, and why
+
+Agents pick the skill up on their own when you work on a Swift package. To call it by name in Claude Code, type `/swift-library-design`.
+
+## What it believes
+
+1. **Safety, then usage, then performance.** When they conflict, the higher one wins, and it tells you the cost.
+2. **One way.** No completion-handler twin, no `Result` twin, no convenience that repeats the core.
+3. **No singletons.** You create the client, keep it as long as you need it, and drop it. The documentation tells your users how.
+4. **No crashes.** Inputs are checked first, and failures are typed errors. No `fatalError`, and no `nil` that means "it failed".
+5. **The type system carries the rules.** Validated types, typestates, `~Copyable` and typed errors before guards and documentation.
+6. **No dependencies.** Then Foundation, then `apple` and `swiftlang`. Integrations are traits, off by default.
+7. **The oldest OS the code allows.** It asks before raising the floor.
+8. **Documentation the compiler checks.** README snippets are tests.
+
+It knows the language from Swift 5.4 to 6.4, with the OS each feature needs.
+
+## What's inside
+
+| File | Read for |
+|---|---|
+| [`SKILL.md`](skills/swift-library-design/SKILL.md) | The workflow, the rules and the review checklist |
+| [`packaging.md`](skills/swift-library-design/references/packaging.md) | Manifest, dependencies, traits, platforms, Swift Package Index, CI |
+| [`documentation.md`](skills/swift-library-design/references/documentation.md) | README, DocC and examples |
+| [`client.md`](skills/swift-library-design/references/client.md) | Clients instead of singletons, and who owns the lifetime |
+| [`safety.md`](skills/swift-library-design/references/safety.md) | Isolation, `Sendable`, cancellation, ownership, unsafe code |
+| [`performance.md`](skills/swift-library-design/references/performance.md) | Copies, allocation, generics, inlining |
+| [`evolution.md`](skills/swift-library-design/references/evolution.md) | Features by version, and what each one replaces |
+
+## For a team
+
+Run the install command in the project and commit `skills-lock.json` with the installed files. Everyone then gets the same version, and `npx skills update` moves to the latest one. Add `-g` to install it for yourself in every project instead.
+
+## License
+
+MIT

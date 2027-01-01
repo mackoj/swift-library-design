@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  skill:
+    name: Skill is installable
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The skills CLI finds it
+        run: npx --yes skills add . --list | tee /dev/stderr | grep -q swift-library-design
+
+  example:
+    name: Example (Swift ${{ matrix.swift }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        swift: ["6.2", "6.4"]
+    container: swift:${{ matrix.swift }}
+    defaults:
+      run:
+        working-directory: examples/swift-multipart
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test without traits
+        run: swift test
+      - name: Test with every trait
+        run: swift test --traits URLRequest
+      - name: Release build
+        run: swift build -c release
