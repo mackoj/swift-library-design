@@ -44,6 +44,13 @@ request.httpMethod = "POST"
 request.setBody(body)
 ```
 
+## Checks
+
+- `swift test --package-path Architecture` enforces the [architecture rules](docs/architecture-rules.md) (macOS).
+- `cd Benchmarks && swift package benchmark thresholds check` enforces the budgets for time and memory in `Benchmarks/Thresholds`. For a 1 MB file: at most 20 allocations and 3.1 MB.
+
+Both are separate packages, so users of the library never resolve their dependencies.
+
 ## Errors
 
 Building a form never fails. Only text you validate can: `try ContentType("image/heic")` throws `InvalidContentType`, and `try MultipartForm.Boundary("b1")` throws a `BoundaryError` that says why.

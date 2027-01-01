@@ -54,9 +54,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: TEMP record
-        working-directory: examples/swift-multipart
-        run: mkdir -p docs; LLM_CHECK_RECORD=1 swift test --package-path Architecture || true; echo DOCSTART; cat docs/architecture-rules.md; echo DOCEND
+      - name: The skill's template is the same package
+        run: diff -r --exclude Budget.swift examples/swift-multipart/Architecture skills/swift-library-design/templates/Architecture
       - name: Check the rules
         working-directory: examples/swift-multipart
         run: swift test --package-path Architecture
@@ -72,4 +71,7 @@ jobs:
           persist-credentials: false
       - name: Check the budgets
         working-directory: examples/swift-multipart/Benchmarks
-        run: swift package --allow-writing-to-package-directory benchmark thresholds check
+        run: swift package benchmark thresholds check
+      - name: TEMP a small budget must fail
+        working-directory: examples/swift-multipart/Benchmarks
+        run: sed -i 's/"max": 20,/"max": 3,/' Thresholds/*File1MB*; if swift package benchmark thresholds check; then echo DIDNOTFAIL; exit 1; else echo FAILSASEXPECTED; fi

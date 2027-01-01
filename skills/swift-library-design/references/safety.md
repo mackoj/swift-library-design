@@ -60,6 +60,7 @@ Here cancelling one caller does not cancel the shared download. That is usually 
 - Prefer `sending` parameters and results to a `Sendable` requirement when a value is handed over once. The caller can then pass a non-`Sendable` value that it no longer uses.
 - `weak let` (6.3) lets a class with weak references be checked `Sendable`.
 - `@unchecked Sendable` is a last resort. Write the invariant that makes it true in a comment next to it. If the invariant is "protected by a lock", use `Mutex` and delete the annotation.
+- No data race is harmless, not even on a `Bool` that is "only a flag". The compiler may assume it never happens, and Thread Sanitizer will report it to your users. Use `Atomic` or `Mutex`.
 - Mark closures `@Sendable` only if they really run concurrently. A closure that runs inline needs neither `@Sendable` nor `@escaping`.
 
 Global state: none. A `static let` is only for constant values. Anything that holds state belongs to a client that the consumer creates (see `client.md`). For per-request context, use `@TaskLocal`, and only for values such as trace IDs that no one should have to pass.

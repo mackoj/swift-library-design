@@ -25,7 +25,7 @@ Contents: [Add the rules](#add-the-rules) · [Write a rule](#write-a-rule) · [A
    testSuffixes: [Tests]
    ```
 
-4. Generate the document: `LLM_CHECK_RECORD=1 swift test --package-path Architecture`. The first run records `docs/architecture-rules.md` and fails; the next one passes.
+4. Generate the document: `mkdir -p docs`, then `LLM_CHECK_RECORD=1 swift test --package-path Architecture`. The first run records `docs/architecture-rules.md` and fails; the next one passes.
 5. Point `AGENTS.md` at `docs/architecture-rules.md`, so that agents read the rules before they write code.
 6. Run `swift test --package-path Architecture` in CI, on macOS.
 
@@ -99,9 +99,9 @@ A budget is a file, `Benchmarks/Thresholds/<Target>.<Benchmark>.p90.json`. Use a
 
 ```json
 {
-  "mallocBytesCount" : { "max" : 3000000, "min" : 0 },
-  "mallocCountTotal" : { "max" : 40, "min" : 0 },
-  "wallClock" : { "max" : 20000000, "min" : 0 }
+  "mallocBytesCount" : { "max" : 3100000, "min" : 0 },
+  "mallocCountTotal" : { "max" : 20, "min" : 0 },
+  "wallClock" : { "max" : 2000000, "min" : 0 }
 }
 ```
 
@@ -112,7 +112,7 @@ swift package benchmark                       # measure
 swift package benchmark thresholds check      # compare with the budgets, and fail if one is exceeded
 ```
 
-Measure first, then set the limit a little above the result. Write down in `docs/performance.md` why the number is what it is.
+This form takes about 0.1 ms and 17 allocations for a 1 MB file. Measure first, then set the limit a little above the result. Write down in `docs/performance.md` why the number is what it is.
 
 ## What to measure
 

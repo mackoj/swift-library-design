@@ -60,7 +60,7 @@ extension Rule {
 
   static let oneWayToFail = Rule(
     id: "one-way-to-fail",
-    title: "Public functions throw and `async`. They return no `Result` or publisher, and take no completion handler.",
+    title: "Public functions are `async` and throw. They return no `Result` or publisher, and take no completion handler.",
     category: .interface,
     rationale: "A second style for the same job costs each user a decision, and has to be tested and documented twice.",
     howToFix: "Make the function `async throws` with a typed error, and delete the other version.",
