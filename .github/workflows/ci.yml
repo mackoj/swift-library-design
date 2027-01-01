@@ -45,3 +45,31 @@ jobs:
         run: swift test --traits URLRequest
       - name: Release build
         run: swift build -c release
+
+  rules:
+    name: Example's architecture rules
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: TEMP record
+        working-directory: examples/swift-multipart
+        run: LLM_CHECK_RECORD=1 swift test --package-path Architecture || true; echo DOCSTART; cat docs/architecture-rules.md; echo DOCEND
+      - name: Check the rules
+        working-directory: examples/swift-multipart
+        run: swift test --package-path Architecture
+
+  budgets:
+    name: Example's performance budgets
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: swift:6.4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: TEMP measure
+        working-directory: examples/swift-multipart/Benchmarks
+        run: swift package --allow-writing-to-package-directory benchmark thresholds update --range --run-count 3 && ls Thresholds && tail -n +1 Thresholds/*
